@@ -42,21 +42,6 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
             Gap.h16,
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Find a ride'), icon: Icon(Icons.search)),
-                  ButtonSegment(value: true, label: Text('Offer a ride'), icon: Icon(Icons.directions_car)),
-                ],
-                selected: const {false},
-                onSelectionChanged: (selection) {
-                  if (selection.first) context.push(AppRoutes.offer);
-                },
-              ),
-            ),
-            Gap.h16,
             MapPreview(height: 170, label: session.area),
             Gap.h16,
             Card(

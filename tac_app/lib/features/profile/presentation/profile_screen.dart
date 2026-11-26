@@ -8,19 +8,23 @@ import 'package:tac_app/core/constants/app_sizes.dart';
 import 'package:tac_app/core/env/env.dart';
 import 'package:tac_app/core/widgets/common.dart';
 import 'package:tac_app/core/widgets/demo_badge.dart';
-import 'package:tac_app/features/booking/application/booking_providers.dart';
+import 'package:tac_app/features/auth/application/auth_controller.dart';
 import 'package:tac_app/features/onboarding/application/session_controller.dart';
-import 'package:tac_app/features/rides/application/rides_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    await ref.read(authControllerProvider.notifier).logout();
+    if (context.mounted) context.go(AppRoutes.login);
+  }
 
   Future<void> _restart(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Restart demo?'),
-        content: const Text('This clears your name, bookings and search, and goes back to the splash screen.'),
+        content: const Text('This clears your profile, bookings and search, and goes back to the splash screen.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Restart')),
@@ -28,10 +32,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
-    await ref.read(sessionProvider.notifier).reset();
-    ref
-      ..invalidate(myBookingsProvider)
-      ..invalidate(rideSearchProvider);
+    await ref.read(authControllerProvider.notifier).logout();
     if (context.mounted) context.go(AppRoutes.splash);
   }
 
@@ -55,6 +56,7 @@ class ProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(session.fullName, style: text.titleLarge),
+                      Text(session.email, style: text.bodySmall),
                       if (session.phone.isNotEmpty) Text(session.phone, style: text.bodySmall),
                       Text(session.area, style: text.bodySmall),
                     ],
@@ -77,6 +79,12 @@ class ProfileScreen extends ConsumerWidget {
                   leading: Icon(Icons.tune, color: AppColors.muted),
                   title: Text('Environment'),
                   subtitle: Text('${Env.flavor} · ${Env.useMockData ? 'mock data' : Env.apiBaseUrl}'),
+                ),
+                const Divider(indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: AppColors.navy),
+                  title: const Text('Log out'),
+                  onTap: () => _logout(context, ref),
                 ),
                 const Divider(indent: 56),
                 ListTile(

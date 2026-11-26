@@ -48,20 +48,12 @@ class WelcomeScreen extends StatelessWidget {
       ),
       bottomNavigationBar: BottomCta(
         children: [
-          PrimaryButton(
-            label: 'Continue with phone',
-            icon: Icons.phone_iphone,
-            onPressed: () => context.push(AppRoutes.phone),
-          ),
-          OutlinedButton.icon(
+          PrimaryButton(label: 'Create account', onPressed: () => context.push(AppRoutes.signup)),
+          OutlinedButton(onPressed: () => context.push(AppRoutes.login), child: const Text('Log in')),
+          TextButton.icon(
             onPressed: () => context.push(AppRoutes.google),
             icon: const Icon(Icons.g_mobiledata, size: 28),
             label: const Text('Continue with Google'),
-          ),
-          Text(
-            'By continuing you agree to the Terms and Privacy Policy.',
-            textAlign: TextAlign.center,
-            style: text.bodySmall,
           ),
         ],
       ),

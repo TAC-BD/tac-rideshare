@@ -30,7 +30,7 @@ The full screen-by-screen spec, theme tokens and mock data are in **[docs/FLOW.m
 |---|---|
 | `tac_onboarding_poc_plan.html` | Static team plan: 6 onboarding screens, architecture, API proposal, milestones, team-input checklist |
 | `tac_clickable_onboarding_flow.html` | **The Friday deliverable.** A clickable phone prototype of the full flow in `docs/FLOW.md`: onboarding (01–06, Google stub, manual address), rider (07 Home → 15 Rate) and driver (D1–D3). It has 3 tabs: Clickable demo (screen list, phone, and a "Next actions" side panel), Flow map, and Theme & colours. Single file, mock data only. |
-| `tac_app/` | **Flutter POC** (Android first). Same screens + mock data as the HTML flow. Riverpod 3, go_router, Dio, secure storage. See `tac_app/README.md` for structure, env and security rules. Run: `flutter run --dart-define-from-file=env/dev.json` |
+| `tac_app/` | **Flutter POC** (Android first). **Customer (rider) first, per Jenish:** sign up, log in, forgot password, then search, book, trip, rate. Driver flow is parked (`features/driver`, not routed). Mock data only; demo login `demo@tac.ie` / `Demo@1234`. Riverpod 3, go_router, Dio, secure storage. See `tac_app/README.md` for structure, env and security rules. Run: `flutter run --dart-define-from-file=env/dev.json` |
 | `docs/FLOW.md` | Spec for the full clickable POC: theme, onboarding, rider, driver, and the backend mapping |
 
 ## Next steps

@@ -9,16 +9,15 @@ import 'package:tac_app/features/booking/presentation/booking_confirmed_screen.d
 import 'package:tac_app/features/booking/presentation/my_rides_screen.dart';
 import 'package:tac_app/features/booking/presentation/rate_trip_screen.dart';
 import 'package:tac_app/features/booking/presentation/trip_screen.dart';
-import 'package:tac_app/features/driver/presentation/offer_price_screen.dart';
-import 'package:tac_app/features/driver/presentation/offer_published_screen.dart';
-import 'package:tac_app/features/driver/presentation/offer_ride_screen.dart';
+import 'package:tac_app/features/auth/presentation/forgot_password_screen.dart';
+import 'package:tac_app/features/auth/presentation/login_screen.dart';
+import 'package:tac_app/features/auth/presentation/new_password_screen.dart';
+import 'package:tac_app/features/auth/presentation/signup_screen.dart';
 import 'package:tac_app/features/onboarding/application/session_controller.dart';
-import 'package:tac_app/features/onboarding/presentation/details_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/google_stub_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/location_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/manual_address_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/otp_screen.dart';
-import 'package:tac_app/features/onboarding/presentation/phone_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/splash_screen.dart';
 import 'package:tac_app/features/onboarding/presentation/welcome_screen.dart';
 import 'package:tac_app/features/profile/presentation/profile_screen.dart';
@@ -29,6 +28,9 @@ import 'package:tac_app/features/rides/presentation/search_screen.dart';
 
 GoRoute _route(String path, Widget Function(GoRouterState state) build) =>
     GoRoute(path: path, builder: (context, state) => build(state));
+
+/// The text (phone or email) the previous screen passed as `extra`.
+String _extraText(GoRouterState state) => state.extra is String ? state.extra! as String : '';
 
 /// The single route table. Guards live in [GoRouter.redirect], not in screens.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -47,9 +49,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route(AppRoutes.splash, (_) => const SplashScreen()),
       _route(AppRoutes.welcome, (_) => const WelcomeScreen()),
       _route(AppRoutes.google, (_) => const GoogleStubScreen()),
-      _route(AppRoutes.phone, (_) => const PhoneScreen()),
-      _route(AppRoutes.otp, (_) => const OtpScreen()),
-      _route(AppRoutes.details, (_) => const DetailsScreen()),
+      _route(AppRoutes.signup, (_) => const SignupScreen()),
+      _route(AppRoutes.login, (_) => const LoginScreen()),
+      _route(AppRoutes.otp, (s) => OtpScreen(purpose: OtpPurpose.signUp, sentTo: _extraText(s))),
+      _route(AppRoutes.forgot, (_) => const ForgotPasswordScreen()),
+      _route(AppRoutes.forgotVerify, (s) => OtpScreen(purpose: OtpPurpose.passwordReset, sentTo: _extraText(s))),
+      _route(AppRoutes.forgotNew, (s) => NewPasswordScreen(email: _extraText(s))),
       _route(AppRoutes.location, (_) => const LocationScreen()),
       _route(AppRoutes.manualAddress, (_) => const ManualAddressScreen()),
 
@@ -71,11 +76,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route('/booking/:ref', (s) => BookingConfirmedScreen(bookingRef: s.pathParameters['ref']!)),
       _route('/trip/:ref', (s) => TripScreen(bookingRef: s.pathParameters['ref']!)),
       _route('/trip/:ref/rate', (s) => RateTripScreen(bookingRef: s.pathParameters['ref']!)),
-
-      // Driver
-      _route(AppRoutes.offer, (_) => const OfferRideScreen()),
-      _route(AppRoutes.offerPrice, (_) => const OfferPriceScreen()),
-      _route(AppRoutes.offerPublished, (_) => const OfferPublishedScreen()),
     ],
   );
   ref.onDispose(router.dispose);

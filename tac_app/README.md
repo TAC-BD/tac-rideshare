@@ -1,7 +1,9 @@
 # TAC — Flutter POC
 
 Ireland-focused carpooling app. **Front-end POC: mock data only, no backend.**
-Screens follow [`../docs/FLOW.md`](../docs/FLOW.md): onboarding 01–06, rider 07–15, driver D1–D3.
+**Scope (per Jenish, Nov 2026): the end customer (rider) first.** Sign up, log in, forgot password, then ride
+search, booking and the rest of the trip. The driver flow (D1–D3) is parked: the code is in
+`lib/features/driver/` but it is not in the router and not linked from Home.
 
 ## Run
 
@@ -11,9 +13,13 @@ flutter run --dart-define-from-file=env/dev.json      # or F5 in VS Code ("TAC (
 flutter analyze && flutter test
 ```
 
-Demo path: Get started → phone (any 7+ digits) → any 4-digit code → name → Turn on location →
+Demo path: Get started → Create account (any valid details) → any 4-digit code → Turn on location →
 Home → Where to? → Galway → Search → pick a ride → Book seat → Confirm → Start trip → End trip → Rate.
-Search **Belmullet** for the empty state. Profile → **Restart demo** resets everything.
+
+- **Log in** with the demo account `demo@tac.ie` / `Demo@1234` (also shown on the login screen). Accounts you
+  create live in memory only, so they are gone after the app process restarts; the demo account always exists.
+- **Forgot password:** email → any 4-digit code → new password → back to Log in.
+- Search **Belmullet** for the empty state. Profile → **Log out** or **Restart demo**.
 
 ## Stack
 
@@ -23,6 +29,7 @@ Search **Belmullet** for the empty state. Profile → **Restart demo** resets ev
 | Routing | `go_router` | One route table, redirect guard for onboarding, `StatefulShellRoute` for bottom tabs |
 | HTTP | `dio` | One shared client (`dioProvider`) with auth + debug-only logging interceptors |
 | Secure storage | `flutter_secure_storage` | Tokens in Android Keystore / iOS Keychain (unused until Auth exists) |
+| Auth (POC) | `AuthRepository` interface, `MockAuthRepository` | Same shape as the NestJS Auth module; passwords are never stored on the device |
 | Local prefs | `shared_preferences` (`WithCache`, allow-listed keys) | Onboarding flag + name only |
 
 No UI kits, no codegen, no native splash. Fonts are system fonts (no network font fetch).

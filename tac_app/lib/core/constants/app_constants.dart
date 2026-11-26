@@ -15,6 +15,8 @@ abstract final class AppConstants {
   static const priceStepCents = 50;
 
   static const maxSeats = 4;
+  static const minPasswordLength = 8;
+  static const defaultArea = 'Dublin 2';
   static const minPhoneDigits = 7;
   static const maxPhoneDigits = 10;
   static const otpLength = 4;

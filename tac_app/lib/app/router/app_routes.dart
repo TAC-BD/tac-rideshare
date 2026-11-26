@@ -1,12 +1,15 @@
 /// Every route path in one place. Widgets use these, never string literals.
 abstract final class AppRoutes {
-  // Onboarding (01–06)
+  // Onboarding and auth
   static const splash = '/splash';
   static const welcome = '/welcome';
   static const google = '/welcome/google';
-  static const phone = '/phone';
-  static const otp = '/otp';
-  static const details = '/details';
+  static const signup = '/signup';
+  static const login = '/login';
+  static const otp = '/signup/verify';
+  static const forgot = '/forgot';
+  static const forgotVerify = '/forgot/verify';
+  static const forgotNew = '/forgot/new';
   static const location = '/location';
   static const manualAddress = '/location/manual';
 
@@ -24,10 +27,23 @@ abstract final class AppRoutes {
   static String trip(String ref) => '/trip/$ref';
   static String rate(String ref) => '/trip/$ref/rate';
 
-  // Driver (D1–D3)
+  // Driver (D1–D3): parked, not in the router. The customer app comes first.
   static const offer = '/offer';
   static const offerPrice = '/offer/price';
   static const offerPublished = '/offer/published';
 
-  static const onboarding = {splash, welcome, google, phone, otp, details, location, manualAddress};
+  /// Screens reachable while signed out. Signed-in users are redirected away from them.
+  static const onboarding = {
+    splash,
+    welcome,
+    google,
+    signup,
+    login,
+    otp,
+    forgot,
+    forgotVerify,
+    forgotNew,
+    location,
+    manualAddress,
+  };
 }

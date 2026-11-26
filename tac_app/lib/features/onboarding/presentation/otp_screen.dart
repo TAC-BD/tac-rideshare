@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tac_app/app/router/app_routes.dart';
@@ -13,20 +12,30 @@ import 'package:tac_app/core/utils/toast.dart';
 import 'package:tac_app/core/widgets/bottom_cta.dart';
 import 'package:tac_app/core/widgets/demo_badge.dart';
 import 'package:tac_app/core/widgets/primary_button.dart';
-import 'package:tac_app/features/onboarding/application/session_controller.dart';
 
-/// 04 · Verify OTP
-class OtpScreen extends ConsumerStatefulWidget {
-  const OtpScreen({super.key});
+/// What the code is for. Decides the wording and where "Verify" goes next.
+enum OtpPurpose { signUp, passwordReset }
+
+/// Enter the 4-digit code: phone verification after Create account, or the
+/// email code in the forgot-password flow. Demo only: any 4 digits pass.
+class OtpScreen extends StatefulWidget {
+  const OtpScreen({super.key, required this.purpose, required this.sentTo});
+
+  final OtpPurpose purpose;
+
+  /// The phone number or email the code was "sent" to.
+  final String sentTo;
 
   @override
-  ConsumerState<OtpScreen> createState() => _OtpScreenState();
+  State<OtpScreen> createState() => _OtpScreenState();
 }
 
-class _OtpScreenState extends ConsumerState<OtpScreen> {
+class _OtpScreenState extends State<OtpScreen> {
   final _controller = TextEditingController();
   Timer? _timer;
   int _secondsLeft = AppConstants.otpResendSeconds;
+
+  bool get _isSignUp => widget.purpose == OtpPurpose.signUp;
 
   @override
   void initState() {
@@ -36,12 +45,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   void _startTimer() {
     _timer?.cancel();
-    setState(() => _secondsLeft = AppConstants.otpResendSeconds);
+    _secondsLeft = AppConstants.otpResendSeconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_secondsLeft <= 1) t.cancel();
       setState(() => _secondsLeft--);
     });
   }
+
+  void _verify() =>
+      _isSignUp ? context.push(AppRoutes.location) : context.push(AppRoutes.forgotNew, extra: widget.sentTo);
 
   @override
   void dispose() {
@@ -53,7 +65,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final phone = ref.watch(sessionProvider.select((s) => s.phone));
     final complete = _controller.text.length == AppConstants.otpLength;
 
     return Scaffold(
@@ -61,12 +72,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
         children: [
-          Text('Enter the code', style: text.headlineSmall),
+          Text(_isSignUp ? 'Verify your phone' : 'Check your email', style: text.headlineSmall),
           Gap.h8,
           Row(
             children: [
               Flexible(
-                child: Text('Sent to $phone', style: text.bodyLarge?.copyWith(color: AppColors.muted)),
+                child: Text(
+                  'We sent a ${AppConstants.otpLength}-digit code to ${widget.sentTo}',
+                  style: text.bodyLarge?.copyWith(color: AppColors.muted),
+                ),
               ),
               TextButton(onPressed: () => context.pop(), child: const Text('Change')),
             ],
@@ -79,18 +93,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 ? Text('Resend code in 0:${_secondsLeft.toString().padLeft(2, '0')}', style: text.bodySmall)
                 : TextButton(
                     onPressed: () {
-                      showToast('Demo: no SMS is sent.');
-                      _startTimer();
+                      showToast(_isSignUp ? 'Demo: no SMS is sent.' : 'Demo: no email is sent.');
+                      setState(_startTimer);
                     },
                     child: const Text('Resend code'),
                   ),
           ),
           Gap.h16,
-          const DemoNote('Demo: enter any 4 digits. Nothing is verified.'),
+          const DemoNote('Demo: enter any 4 digits. Nothing is actually verified.'),
         ],
       ),
       bottomNavigationBar: BottomCta(
-        children: [PrimaryButton(label: 'Verify', onPressed: complete ? () => context.push(AppRoutes.details) : null)],
+        children: [PrimaryButton(label: 'Verify', onPressed: complete ? _verify : null)],
       ),
     );
   }
