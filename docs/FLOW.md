@@ -91,7 +91,7 @@ The alternative paths (Google, manual address, driver, no rides found) are reach
 
 Each screen lists: **what it shows**, **tap actions → next screen**, **demo states**.
 
-### Onboarding (already built in `tac_clickable_onboarding_flow.html`)
+### Onboarding (already built in `prototype/tac_clickable_onboarding_flow.html`)
 
 | # | Screen | Shows | Tap → Next |
 |---|---|---|---|
